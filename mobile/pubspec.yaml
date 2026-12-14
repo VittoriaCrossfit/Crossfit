@@ -1,0 +1,47 @@
+name: vittoria_athlete
+description: App del atleta de Vittoria CrossFit (WOD del día, reservas, check-in QR, PRs, evolución y pagos).
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.6.0 <4.0.0"
+  flutter: ">=3.27.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # Estado y red
+  provider: ^6.1.2
+  http: ^1.2.2
+  flutter_secure_storage: ^9.2.2
+
+  # QR (mostrar el propio y escanear el de la entrada)
+  qr_flutter: ^4.1.0
+  mobile_scanner: ^5.2.3
+
+  # Gráficas y formato
+  fl_chart: ^0.69.0
+  intl: any # la versión la fija flutter_localizations
+
+  # Abrir el checkout de Stripe / Mercado Pago, planes de alimentación y enlaces de promociones
+  url_launcher: ^6.3.0
+
+  # Fotos de progreso y foto de perfil (cámara o galería)
+  image_picker: ^1.1.2
+
+  # Notificaciones push (FCM). Si no configuras Firebase la app funciona igual, sin push.
+  firebase_core: ^3.6.0
+  firebase_messaging: ^15.1.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/promos/

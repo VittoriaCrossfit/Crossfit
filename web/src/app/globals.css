@@ -1,0 +1,122 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Tokens de gráficas (tema oscuro único). Todas las gráficas son de UNA serie en el amarillo
+ * de la marca (#ffc21a, contraste 11.2:1 sobre la tarjeta #0f1626). Las comparaciones se
+ * muestran como gráficas pequeñas separadas (nunca doble eje). El texto usa tokens de texto,
+ * nunca el color de la serie. Estados: good/warning/serious/critical, siempre con icono + texto.
+ */
+:root {
+  color-scheme: dark;
+  --chart-surface: #0f1626;
+  --chart-series: #ffc21a;
+  --chart-series-wash: rgba(255, 194, 26, 0.1);
+  --chart-grid: #1f2a40;
+  --chart-axis: #2b3854;
+  --chart-text: #94a3b8;
+  --chart-text-strong: #eef2f8;
+}
+
+html,
+body {
+  background: #070b14;
+  color: #eef2f8;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-white/[0.06] bg-ink-850 shadow-card;
+  }
+  .card-pad {
+    @apply p-4 sm:p-5;
+  }
+  .input {
+    @apply w-full rounded-xl border border-white/10 bg-ink-800 px-3 py-2.5 text-sm text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-brand/70 focus:ring-2 focus:ring-brand/20 disabled:opacity-60;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-medium uppercase tracking-wide text-slate-400;
+  }
+  .table-base {
+    @apply w-full text-left text-sm;
+  }
+  .table-base th {
+    @apply whitespace-nowrap border-b border-white/[0.06] px-3 py-2.5 text-xs font-medium uppercase tracking-wide text-slate-400;
+  }
+  .table-base td {
+    @apply border-b border-white/[0.04] px-3 py-2.5 align-middle text-slate-200;
+  }
+  .table-base tbody tr:hover td {
+    @apply bg-white/[0.02];
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Pizarra de WODs (estilo pizarrón blanco del box) */
+  .whiteboard {
+    @apply rounded-2xl border border-white/10 bg-[#f4f4ef] text-[#111827] shadow-card;
+    background-image: linear-gradient(transparent 31px, rgba(17, 24, 39, 0.05) 32px);
+    background-size: 100% 32px;
+  }
+  .marker {
+    font-family: 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', var(--font-inter), cursive;
+  }
+}
+
+/* Cifras de ejes alineadas */
+.recharts-cartesian-axis-tick text {
+  font-variant-numeric: tabular-nums;
+}
+.recharts-wrapper:focus,
+.recharts-surface:focus {
+  outline: none;
+}
+
+/* Barras de desplazamiento discretas */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: #1f2a40;
+  border-radius: 999px;
+  border: 2px solid #070b14;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@media print {
+  .no-print,
+  aside,
+  header {
+    display: none !important;
+  }
+  .app-content {
+    padding-left: 0 !important;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #000;
+  }
+  /* Si la página tiene un área de impresión (QR), solo se imprime esa. */
+  body:has(.print-area) main * {
+    visibility: hidden;
+  }
+  body:has(.print-area) .print-area,
+  body:has(.print-area) .print-area * {
+    visibility: visible;
+  }
+  body:has(.print-area) .print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+}

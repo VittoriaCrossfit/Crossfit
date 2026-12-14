@@ -1,0 +1,78 @@
+# Entorno completo: PostgreSQL 17 + API (.NET 9) + Web (Next.js).
+#   1) copy .env.example .env   (y cambia JWT_KEY / POSTGRES_PASSWORD)
+#   2) docker compose up --build
+#   Web: http://localhost:3000   ·   API/Swagger: http://localhost:5080/swagger
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: vittoria
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      TZ: America/Mexico_City
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d vittoria"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__Default: "Host=db;Port=5432;Database=vittoria;Username=postgres;Password=${POSTGRES_PASSWORD:-postgres}"
+      Jwt__Key: ${JWT_KEY:?Define JWT_KEY en el archivo .env (mínimo 32 caracteres)}
+      Database__AutoCreateSchema: "true"
+      Database__SeedDemoData: ${SEED_DEMO_DATA:-true}
+      App__WebUrl: ${WEB_URL:-http://localhost:3000}
+      App__PublicApiUrl: ${API_URL:-http://localhost:5080}
+      App__CorsOrigins__0: ${WEB_URL:-http://localhost:3000}
+      App__EnableSwagger: "true"
+      BootstrapAdmin__Email: ${ADMIN_EMAIL:-}
+      BootstrapAdmin__Password: ${ADMIN_PASSWORD:-}
+      Storage__Provider: ${STORAGE_PROVIDER:-Local}
+      Storage__AzureConnectionString: ${AZURE_STORAGE_CONNECTION_STRING:-}
+      AzureOpenAI__Endpoint: ${AZURE_OPENAI_ENDPOINT:-}
+      AzureOpenAI__ApiKey: ${AZURE_OPENAI_API_KEY:-}
+      AzureOpenAI__Deployment: ${AZURE_OPENAI_DEPLOYMENT:-gpt-4o-mini}
+      Payments__Stripe__SecretKey: ${STRIPE_SECRET_KEY:-}
+      Payments__Stripe__WebhookSecret: ${STRIPE_WEBHOOK_SECRET:-}
+      Payments__MercadoPago__AccessToken: ${MERCADOPAGO_ACCESS_TOKEN:-}
+      Payments__MercadoPago__WebhookSecret: ${MERCADOPAGO_WEBHOOK_SECRET:-}
+      Smtp__Host: ${SMTP_HOST:-}
+      Smtp__User: ${SMTP_USER:-}
+      Smtp__Password: ${SMTP_PASSWORD:-}
+      Smtp__From: ${SMTP_FROM:-no-reply@vittoria.test}
+      Firebase__CredentialsPath: ${FIREBASE_CREDENTIALS_PATH:-}
+    ports:
+      - "5080:8080"
+    volumes:
+      - uploads:/app/App_Data
+
+  web:
+    build:
+      context: web
+      args:
+        NEXT_PUBLIC_API_URL: ${API_URL:-http://localhost:5080}
+        # Las cuentas demo del login se muestran solo si hay datos demo.
+        NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS: ${SEED_DEMO_DATA:-true}
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:
+  uploads:

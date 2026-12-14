@@ -1,0 +1,36 @@
+# Secretos
+.env
+*.local.json
+firebase-*.json
+google-services.json
+GoogleService-Info.plist
+
+# .NET
+bin/
+obj/
+*.user
+.vs/
+App_Data/
+TestResults/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Flutter
+mobile/.dart_tool/
+mobile/build/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/.packages
+mobile/pubspec.lock
+
+# Videos de demostración (pesados; se comparten por separado)
+demo/*.mp4
+
+# Sistema
+.DS_Store
+Thumbs.db
