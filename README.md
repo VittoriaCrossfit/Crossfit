@@ -33,6 +33,7 @@ Requisitos: Docker Desktop.
 ```bash
 copy .env.example .env        # en Linux/Mac: cp .env.example .env
 # edita .env: cambia JWT_KEY por una cadena aleatoria de 64 caracteres y POSTGRES_PASSWORD
+# para ver el sistema con datos demo en tu computadora, pon también SEED_DEMO_DATA=true
 docker compose up --build
 ```
 
@@ -40,7 +41,7 @@ docker compose up --build
 - API y Swagger: <http://localhost:5080/swagger>
 - Salud de la API: <http://localhost:5080/health>
 
-Al iniciar por primera vez la API crea el esquema y, con `SEED_DEMO_DATA=true`, carga los datos demo (fechas relativas al día de hoy, así el demo siempre está "vivo").
+Al iniciar por primera vez la API crea el esquema y, con `SEED_DEMO_DATA=true`, carga los datos demo (fechas relativas al día de hoy, así el demo siempre está "vivo"). Por defecto viene en `false`, para que el servidor real nunca arranque con las cuentas demo, cuya contraseña es pública.
 
 ### Cuentas demo
 
