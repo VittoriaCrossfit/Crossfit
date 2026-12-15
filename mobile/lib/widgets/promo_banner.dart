@@ -62,9 +62,11 @@ class _PromoBannerState extends State<PromoBanner> {
 
   Widget _image(String? url, {BoxFit fit = BoxFit.cover}) {
     final src = AppConfig.resolveUrl(url);
-    final asset = Image.asset(AppConfig.defaultPromoAsset, fit: fit, width: double.infinity);
+    // En el banner se recorta desde arriba: ahí van el logo y el título del flyer.
+    final align = fit == BoxFit.cover ? Alignment.topCenter : Alignment.center;
+    final asset = Image.asset(AppConfig.defaultPromoAsset, fit: fit, width: double.infinity, alignment: align);
     if (src == null) return asset;
-    return Image.network(src, fit: fit, width: double.infinity, errorBuilder: (_, __, ___) => asset);
+    return Image.network(src, fit: fit, width: double.infinity, alignment: align, errorBuilder: (_, __, ___) => asset);
   }
 
   void _open(Promotion? promo) {

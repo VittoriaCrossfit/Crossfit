@@ -88,7 +88,7 @@ class TrendLineChart extends StatelessWidget {
             maxX: math.max(1, points.length - 1).toDouble(),
             minY: r.min,
             maxY: r.max,
-            gridData: FlGridData(show: true, drawVerticalLine: false, getDrawingHorizontalLine: (_) => FlLine(color: _grid, strokeWidth: 1)),
+            gridData: FlGridData(show: true, drawVerticalLine: false, getDrawingHorizontalLine: (_) => const FlLine(color: _grid, strokeWidth: 1)),
             borderData: FlBorderData(show: true, border: const Border(bottom: BorderSide(color: _axis))),
             titlesData: _titles(points, format),
             lineTouchData: LineTouchData(
@@ -147,7 +147,7 @@ class ColumnBarChart extends StatelessWidget {
             minY: 0,
             maxY: top,
             alignment: BarChartAlignment.spaceAround,
-            gridData: FlGridData(show: true, drawVerticalLine: false, getDrawingHorizontalLine: (_) => FlLine(color: _grid, strokeWidth: 1)),
+            gridData: FlGridData(show: true, drawVerticalLine: false, getDrawingHorizontalLine: (_) => const FlLine(color: _grid, strokeWidth: 1)),
             borderData: FlBorderData(show: true, border: const Border(bottom: BorderSide(color: _axis))),
             titlesData: _titles(points, format),
             barTouchData: BarTouchData(

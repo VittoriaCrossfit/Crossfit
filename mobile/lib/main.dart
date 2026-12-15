@@ -22,7 +22,9 @@ Future<void> main() async {
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
   final messengerKey = GlobalKey<ScaffoldMessengerState>();
-  final api = ApiClient(SessionStore());
+  final store = SessionStore();
+  if (AppConfig.demoBuild) AppConfig.setServerOverride(await store.readServerUrl());
+  final api = ApiClient(store);
   final push = PushService(messengerKey);
   await push.init();
   final auth = AuthController(api, push);

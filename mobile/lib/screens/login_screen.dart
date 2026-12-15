@@ -1,8 +1,8 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../config.dart';
+import '../core/session_store.dart';
 import '../state/auth_controller.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
@@ -69,6 +69,52 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  /// Solo en la versión de prueba: apuntar la app a otro servidor (p. ej. un link temporal nuevo).
+  Future<void> _changeServer() async {
+    final controller = TextEditingController(text: AppConfig.apiUrl);
+    String? error;
+    final result = await showDialog<String>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialog) => AlertDialog(
+          backgroundColor: VColors.ink850,
+          title: const Text('Servidor'),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Text('Pega la dirección del sistema, por ejemplo https://algo.trycloudflare.com',
+                style: TextStyle(color: VColors.textSecondary)),
+            const SizedBox(height: 14),
+            TextField(
+              controller: controller,
+              keyboardType: TextInputType.url,
+              autocorrect: false,
+              decoration: InputDecoration(labelText: 'Dirección', errorText: error),
+            ),
+          ]),
+          actions: [
+            if (AppConfig.hasServerOverride)
+              TextButton(onPressed: () => Navigator.pop(ctx, ''), child: const Text('Usar la original')),
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancelar')),
+            FilledButton(
+              onPressed: () {
+                final v = AppConfig.normalizeServerUrl(controller.text);
+                if (v == null) {
+                  setDialog(() => error = 'Escribe una dirección válida');
+                } else {
+                  Navigator.pop(ctx, v);
+                }
+              },
+              child: const Text('Guardar'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (result == null || !mounted) return;
+    AppConfig.setServerOverride(result.isEmpty ? null : result);
+    await SessionStore().writeServerUrl(AppConfig.hasServerOverride ? AppConfig.apiUrl : null);
+    if (mounted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -132,9 +178,9 @@ class _LoginScreenState extends State<LoginScreen> {
               onPressed: _busy ? null : _submit,
               child: _busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: VColors.onBrand)) : const Text('Entrar'),
             ),
-            if (kDebugMode) ...[
+            if (AppConfig.showDemoAccounts) ...[
               const SizedBox(height: 22),
-              const Text('Cuentas demo (solo en modo desarrollo)', style: TextStyle(fontSize: 12, color: VColors.textMuted)),
+              const Text('Cuentas demo (versión de prueba)', style: TextStyle(fontSize: 12, color: VColors.textMuted)),
               const SizedBox(height: 8),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 for (final name in const ['carlos', 'mariana', 'luis', 'sofia'])
@@ -159,6 +205,25 @@ class _LoginScreenState extends State<LoginScreen> {
               SizedBox(width: 6),
               Text(AppConfig.boxPhone, style: TextStyle(fontSize: 12, color: VColors.textSecondary)),
             ]),
+            if (AppConfig.demoBuild) ...[
+              const SizedBox(height: 18),
+              InkWell(
+                onTap: _changeServer,
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Row(children: [
+                    const Icon(Icons.dns_outlined, size: 16, color: VColors.textMuted),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text('Servidor: ${AppConfig.apiUrl}',
+                          maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: VColors.textMuted)),
+                    ),
+                    const Text('Cambiar', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: VColors.brand)),
+                  ]),
+                ),
+              ),
+            ],
           ],
         ),
       ),

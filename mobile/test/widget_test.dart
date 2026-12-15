@@ -65,6 +65,21 @@ void main() {
     expect(AppConfig.resolveUrl('/promos/a.jpg'), '${AppConfig.apiUrl}/promos/a.jpg');
   });
 
+  test('AppConfig cambia de servidor y vuelve al original', () {
+    expect(AppConfig.normalizeServerUrl('  algo.trycloudflare.com/ '), 'https://algo.trycloudflare.com');
+    expect(AppConfig.normalizeServerUrl('http://192.168.1.5:5080//'), 'http://192.168.1.5:5080');
+    expect(AppConfig.normalizeServerUrl(''), isNull);
+    expect(AppConfig.normalizeServerUrl('https://'), isNull);
+
+    AppConfig.setServerOverride('https://otro.ejemplo.com/');
+    expect(AppConfig.apiUrl, 'https://otro.ejemplo.com');
+    expect(AppConfig.resolveUrl('/api/files/x.jpg'), 'https://otro.ejemplo.com/api/files/x.jpg');
+
+    AppConfig.setServerOverride(null);
+    expect(AppConfig.hasServerOverride, isFalse);
+    expect(AppConfig.apiUrl, AppConfig.compiledApiUrl);
+  });
+
   group('Modelos', () {
     test('Wod con resultado propio', () {
       final w = Wod.fromJson({

@@ -157,7 +157,7 @@ class _Alerts extends StatefulWidget {
 }
 
 class _AlertsState extends State<_Alerts> {
-  int _version = 0;
+  final int _version = 0;
 
   @override
   Widget build(BuildContext context) {

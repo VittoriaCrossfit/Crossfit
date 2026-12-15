@@ -16,48 +16,29 @@ Solo pueden iniciar sesión cuentas con rol **Atleta**; si entra una cuenta del 
 
 ## 1. Requisitos
 
-- Flutter **3.27 o superior** (Dart 3.6+): <https://docs.flutter.dev/get-started/install>
-- Android Studio (emulador Android) y/o Xcode (simulador iOS, solo en Mac)
+- Flutter **3.50 o superior** (Dart 3.14+): <https://docs.flutter.dev/get-started/install>
+- Java **17 o superior** y el SDK de Android (Android Studio los instala) y/o Xcode (iOS, solo en Mac)
 - El backend corriendo (ver el README principal). Por defecto la API escucha en `http://localhost:5080`.
 
-## 2. Generar las carpetas de Android e iOS
+## 2. Carpetas de Android e iOS
 
-Este repositorio solo incluye el código (`lib/`), los recursos (`assets/`) y las pruebas (`test/`). Genera las carpetas nativas una sola vez:
+Las carpetas nativas `android/` e `ios/` ya vienen incluidas (con permisos, nombre e ícono de Vittoria). Solo descarga las dependencias:
 
 ```bash
 cd mobile
-flutter create . --org mx.vittoria --project-name vittoria_athlete --platforms=android,ios
 flutter pub get
 ```
 
-`flutter create .` no sobrescribe `lib/`, `pubspec.yaml`, `test/` ni este README.
+Notas para compilar en Windows:
 
-## 3. Permisos (obligatorio)
+- Clona el proyecto en una carpeta con ruta **corta** (por ejemplo `C:\dev\vittoria`). Con rutas muy largas la compilación falla con "Could not write file".
+- El primer `flutter build apk` descarga el NDK de Android. Si ves "sdkmanager did not install NDK", instálalo desde Android Studio → SDK Manager → SDK Tools → NDK (Side by side) **28.2.13676358**.
 
-La app usa la **cámara** (escanear el QR de la entrada y tomar fotos de progreso) y la **galería** (fotos de progreso y foto de perfil).
+## 3. Permisos
 
-### Android — `android/app/src/main/AndroidManifest.xml`
+Ya están configurados: **cámara** (escanear el QR de la entrada y tomar fotos de progreso), **galería** (fotos de progreso y foto de perfil), internet y abrir el navegador y el teléfono.
 
-Dentro de `<manifest>` (antes de `<application>`):
-
-```xml
-<uses-permission android:name="android.permission.INTERNET" />
-<uses-permission android:name="android.permission.CAMERA" />
-
-<!-- Para abrir el navegador (checkout de pagos), el teléfono del box y los planes en PDF -->
-<queries>
-  <intent>
-    <action android:name="android.intent.action.VIEW" />
-    <data android:scheme="https" />
-  </intent>
-  <intent>
-    <action android:name="android.intent.action.DIAL" />
-    <data android:scheme="tel" />
-  </intent>
-</queries>
-```
-
-**Solo para desarrollo con la API en `http://`** (sin HTTPS): en `android/app/src/debug/AndroidManifest.xml` agrega dentro de `<manifest>`:
+**Solo para desarrollo con la API en `http://`** (sin HTTPS) en Android: en `android/app/src/debug/AndroidManifest.xml` agrega dentro de `<manifest>`:
 
 ```xml
 <application android:usesCleartextTraffic="true" />
@@ -65,22 +46,7 @@ Dentro de `<manifest>` (antes de `<application>`):
 
 En producción la API debe servirse con HTTPS y no hace falta.
 
-### iOS — `ios/Runner/Info.plist`
-
-Dentro del `<dict>` principal:
-
-```xml
-<key>NSCameraUsageDescription</key>
-<string>Usamos la cámara para escanear el QR de la entrada del box y para tus fotos de progreso.</string>
-<key>NSPhotoLibraryUsageDescription</key>
-<string>Elige fotos de tu galería para tu perfil y tus fotos de progreso.</string>
-<key>LSApplicationQueriesSchemes</key>
-<array>
-  <string>tel</string>
-</array>
-```
-
-Solo para desarrollo con la API en la red local por `http://`, agrega también:
+En iOS, solo para desarrollo con la API en la red local por `http://`, agrega en `ios/Runner/Info.plist`:
 
 ```xml
 <key>NSAppTransportSecurity</key>
@@ -106,6 +72,16 @@ flutter run --dart-define=API_URL=http://10.0.2.2:5080
 ```
 
 Con un teléfono físico, el backend debe escuchar en todas las interfaces: `ASPNETCORE_URLS=http://0.0.0.0:5080`.
+
+### Versión de prueba (APK para enseñar el sistema)
+
+Agrega `--dart-define=DEMO_BUILD=true` para una versión de prueba: el login muestra accesos rápidos a las cuentas demo y un renglón **"Servidor: … · Cambiar"** para apuntar la app a otra dirección sin reinstalarla (útil con links temporales, por ejemplo un túnel de Cloudflare hacia la web, que reenvía `/api` a la API).
+
+```bash
+flutter build apk --release --split-per-abi --dart-define=API_URL=https://tu-link --dart-define=DEMO_BUILD=true
+```
+
+No uses `DEMO_BUILD` en la versión que publiques en las tiendas.
 
 **Cuentas demo** (contraseña `Vittoria2026!`): `carlos@vittoria.test`, `mariana@vittoria.test`, `luis@vittoria.test`, `sofia@vittoria.test`, `diego@vittoria.test`, `valeria@vittoria.test`, `jorge@vittoria.test`, `paola@vittoria.test`. En modo desarrollo la pantalla de inicio de sesión muestra accesos rápidos a algunas de ellas.
 

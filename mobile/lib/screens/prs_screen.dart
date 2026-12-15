@@ -423,7 +423,7 @@ class _LogLiftSheetState extends State<_LogLiftSheet> {
           const Text('Si superas tu marca, el sistema lo registra como PR.', style: TextStyle(fontSize: 12, color: VColors.textSecondary)),
           const SizedBox(height: 16),
           DropdownButtonFormField<int>(
-            value: _exerciseId,
+            initialValue: _exerciseId,
             isExpanded: true,
             decoration: const InputDecoration(labelText: 'Ejercicio'),
             items: [for (final e in widget.exercises) DropdownMenuItem(value: e.id, child: Text('${e.name} (${e.isKg ? 'kg' : 'reps'})'))],
