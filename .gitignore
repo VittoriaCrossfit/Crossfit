@@ -31,6 +31,9 @@ mobile/pubspec.lock
 # Videos de demostración (pesados; se comparten por separado)
 demo/*.mp4
 
+# Respaldos que el VPS guarda dentro de su copia del repositorio
+respaldos/
+
 # Sistema
 .DS_Store
 Thumbs.db

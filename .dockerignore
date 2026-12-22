@@ -4,5 +4,8 @@
 **/.next
 **/App_Data
 mobile
-.env
+demo
+docs
+respaldos
+**/.env
 .git

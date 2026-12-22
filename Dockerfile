@@ -1,8 +1,8 @@
 # Vittoria CrossFit en UN solo contenedor: web (Next.js) + API (ASP.NET Core).
-# Pensado para servicios con un solo puerto público, como el plan gratis de Render (ver render.yaml):
-# la web escucha en $PORT y reenvía /api/* a la API, que solo escucha dentro del contenedor.
+# La web escucha en $PORT y reenvía /api/* a la API, que solo escucha dentro del contenedor.
+# Lo usan el VPS (deploy/vps/docker-compose.yml) y el plan gratis de Render (render.yaml).
 #   docker build -t vittoria .
-# Para Docker Compose (web y API por separado) se usan backend/Dockerfile y web/Dockerfile.
+# El docker-compose.yml de la raíz (desarrollo) usa backend/Dockerfile y web/Dockerfile por separado.
 
 FROM node:22-bookworm-slim AS web
 WORKDIR /web
@@ -34,9 +34,10 @@ COPY --from=web /web/public ./web/public
 COPY deploy/start.sh ./start.sh
 RUN chmod +x ./start.sh && mkdir -p ./api/App_Data && chown -R app:app ./api/App_Data
 USER app
-# Memoria acotada para caber en 512 MB (plan gratis). Archivos subidos en la base de datos:
-# el disco de estos servicios se borra al reiniciar.
+# Memoria acotada para caber en 512 MB (plan gratis; el VPS la amplía en su compose).
+# Archivos subidos en la base de datos: así entran en el respaldo y no dependen del disco del contenedor.
 ENV ASPNETCORE_ENVIRONMENT=Production \
+    App__EnableSwagger=false \
     DOTNET_gcServer=0 \
     DOTNET_GCHeapHardLimit=0xC000000 \
     NODE_ENV=production \

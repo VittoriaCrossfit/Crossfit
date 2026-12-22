@@ -1,0 +1,75 @@
+# Vittoria CrossFit en un VPS: base de datos + sistema (web y API) + HTTPS automático con Caddy.
+# Lo instala deploy/vps/instalar.sh. Las contraseñas y el dominio van en deploy/vps/.env (no se sube a GitHub).
+# Guía: docs/despliegue-vps.md
+name: vittoria
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: vittoria
+      POSTGRES_USER: vittoria
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vittoria -d vittoria"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    # Sin "ports": la base no queda expuesta a internet.
+
+  app:
+    build:
+      context: ../..
+      dockerfile: Dockerfile
+    image: vittoria-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__Default: "Host=db;Port=5432;Database=vittoria;Username=vittoria;Password=${POSTGRES_PASSWORD}"
+      Jwt__Key: ${JWT_KEY:?Falta JWT_KEY en .env}
+      App__WebUrl: https://${DOMINIO}
+      App__PublicApiUrl: https://${DOMINIO}
+      # Las fotos y archivos se guardan en la base: el respaldo diario los incluye.
+      Storage__Provider: Database
+      # Más memoria que en el plan gratis de Render (el Dockerfile trae límites para 512 MB).
+      DOTNET_GCHeapHardLimit: "0x30000000"
+      NODE_OPTIONS: --max-old-space-size=384
+      # Opcionales: se llenan en .env cuando se contraten.
+      Smtp__Host: ${SMTP_HOST:-}
+      Smtp__Port: ${SMTP_PORT:-587}
+      Smtp__User: ${SMTP_USER:-}
+      Smtp__Password: ${SMTP_PASSWORD:-}
+      Smtp__From: ${SMTP_FROM:-no-reply@${DOMINIO}}
+      Payments__Stripe__SecretKey: ${STRIPE_SECRET_KEY:-}
+      Payments__Stripe__WebhookSecret: ${STRIPE_WEBHOOK_SECRET:-}
+      Payments__MercadoPago__AccessToken: ${MERCADOPAGO_ACCESS_TOKEN:-}
+      Payments__MercadoPago__WebhookSecret: ${MERCADOPAGO_WEBHOOK_SECRET:-}
+      AzureOpenAI__Endpoint: ${AZURE_OPENAI_ENDPOINT:-}
+      AzureOpenAI__ApiKey: ${AZURE_OPENAI_API_KEY:-}
+      AzureOpenAI__Deployment: ${AZURE_OPENAI_DEPLOYMENT:-gpt-4o-mini}
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMINIO: ${DOMINIO:?Falta DOMINIO en .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  db:
+  caddy_data:
+  caddy_config:

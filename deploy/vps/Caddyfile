@@ -1,0 +1,6 @@
+# HTTPS automático (Let's Encrypt) para el dominio de .env. Todo va al sistema (web en el puerto 10000,
+# que reenvía /api a la API).
+{$DOMINIO} {
+	encode zstd gzip
+	reverse_proxy app:10000
+}

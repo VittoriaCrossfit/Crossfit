@@ -293,6 +293,33 @@ public class SignatureTests
     }
 }
 
+public class ClientIpTests
+{
+    private static Microsoft.AspNetCore.Http.DefaultHttpContext Ctx(string remote, string? xff)
+    {
+        var ctx = new Microsoft.AspNetCore.Http.DefaultHttpContext();
+        ctx.Connection.RemoteIpAddress = System.Net.IPAddress.Parse(remote);
+        if (xff is not null) ctx.Request.Headers["X-Forwarded-For"] = xff;
+        return ctx;
+    }
+
+    [Fact]
+    public void Detras_de_la_web_usa_la_ultima_ip_reenviada()
+    {
+        Assert.Equal("201.150.10.7", ClientIp.ForRateLimit(Ctx("127.0.0.1", "201.150.10.7")));
+        // El cliente intenta falsear agregando otra IP antes: se ignora.
+        Assert.Equal("201.150.10.7", ClientIp.ForRateLimit(Ctx("::1", "1.2.3.4, 201.150.10.7")));
+    }
+
+    [Fact]
+    public void Conexion_directa_ignora_el_encabezado()
+    {
+        Assert.Equal("189.200.1.1", ClientIp.ForRateLimit(Ctx("189.200.1.1", "1.2.3.4")));
+        Assert.Equal("127.0.0.1", ClientIp.ForRateLimit(Ctx("127.0.0.1", null)));
+        Assert.Equal("127.0.0.1", ClientIp.ForRateLimit(Ctx("127.0.0.1", "basura")));
+    }
+}
+
 public class PostgresConnectionTests
 {
     [Fact]

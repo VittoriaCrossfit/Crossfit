@@ -118,13 +118,17 @@ web/                       panel web Next.js (login, dashboards y módulos por r
 mobile/                    app Flutter del atleta
 docs/                      arquitectura, despliegue, guía por rol y referencia de la API
 docker-compose.yml         PostgreSQL + API + Web
-Dockerfile, render.yaml    web + API en un solo contenedor para Render (ver docs/despliegue-gratis.md)
+Dockerfile                 web + API en un solo contenedor (VPS y Render)
 deploy/start.sh            arranque de ese contenedor
+deploy/vps/                instalador para VPS: compose con PostgreSQL y HTTPS (Caddy), respaldos y actualización
+render.yaml                Blueprint del plan gratis de Render
 ```
 
-## Publicar sin pagar
+## Publicar en internet
 
-[docs/despliegue-gratis.md](docs/despliegue-gratis.md): Render (web + API) y Neon (PostgreSQL), con sus límites y el paso a paso. Para un servidor propio o Azure, [docs/despliegue.md](docs/despliegue.md).
+- **Recomendado para el gimnasio:** [docs/despliegue-vps.md](docs/despliegue-vps.md). Un VPS de 2 a 4 GB (unos 12 a 24 USD al mes), instalado con un solo comando, con HTTPS y respaldo diario.
+- **Para probar sin pagar:** [docs/despliegue-gratis.md](docs/despliegue-gratis.md). Render + Neon, con límites: se duerme, es lento y guarda poco.
+- **Azure** (Container Apps y PostgreSQL administrado): [docs/despliegue.md](docs/despliegue.md).
 
 ## Estado de verificación
 
