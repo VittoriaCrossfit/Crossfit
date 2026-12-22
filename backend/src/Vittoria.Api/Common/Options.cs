@@ -47,7 +47,7 @@ public sealed class BootstrapAdminOptions
 
 public sealed class StorageOptions
 {
-    /// <summary>"Local" (disco, desarrollo) o "Azure" (Azure Blob Storage).</summary>
+    /// <summary>"Local" (disco), "Database" (tabla stored_files en PostgreSQL) o "Azure" (Azure Blob Storage).</summary>
     public string Provider { get; set; } = "Local";
     public string LocalRootPath { get; set; } = "App_Data/uploads";
     public string? SigningKey { get; set; }

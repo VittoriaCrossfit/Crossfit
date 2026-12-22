@@ -39,8 +39,8 @@ var storageOptions = config.GetSection("Storage").Get<StorageOptions>() ?? new S
 var smtpOptions = config.GetSection("Smtp").Get<SmtpOptions>() ?? new SmtpOptions();
 
 // ---------------------------------------------------------------- Base de datos
-var connectionString = config.GetConnectionString("Default")
-                       ?? throw new InvalidOperationException("Falta ConnectionStrings:Default.");
+var connectionString = PostgresConnection.Normalize(config.GetConnectionString("Default")
+                       ?? throw new InvalidOperationException("Falta ConnectionStrings:Default."));
 builder.Services.AddDbContext<AppDbContext>(o => o
     .UseNpgsql(connectionString)
     .UseSnakeCaseNamingConvention());
@@ -135,6 +135,8 @@ builder.Services.AddScoped<MercadoPagoGateway>();
 
 if (string.Equals(storageOptions.Provider, "Azure", StringComparison.OrdinalIgnoreCase))
     builder.Services.AddSingleton<IFileStorage, AzureBlobFileStorage>();
+else if (string.Equals(storageOptions.Provider, "Database", StringComparison.OrdinalIgnoreCase))
+    builder.Services.AddSingleton<IFileStorage, DatabaseFileStorage>();
 else
     builder.Services.AddSingleton<IFileStorage, LocalFileStorage>();
 
@@ -165,6 +167,8 @@ app.UseAuthorization();
 
 app.MapControllers();
 app.MapGet("/health", () => Results.Ok(new { status = "ok", time = DateTime.UtcNow })).AllowAnonymous();
+// Misma revisión bajo /api: llega a la API a través de la web cuando la web reenvía /api (servicio único).
+app.MapGet("/api/health", () => Results.Ok(new { status = "ok", time = DateTime.UtcNow })).AllowAnonymous();
 
 await DatabaseBootstrapper.InitializeAsync(app.Services, app.Logger);
 

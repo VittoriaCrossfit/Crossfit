@@ -283,4 +283,45 @@ public class SignatureTests
         Assert.False(storage.IsValidSignature(key, exp + 3600, query["sig"]));
         Assert.Throws<AppException>(() => storage.ResolvePath("../../secreto.txt"));
     }
+
+    [Fact]
+    public void Tipo_de_archivo_sale_de_la_extension()
+    {
+        Assert.Equal("image/jpeg", FileContentTypes.FromKey("photos/2026/12/abc.JPG"));
+        Assert.Equal("application/pdf", FileContentTypes.FromKey("plans/x.pdf"));
+        Assert.Equal("application/octet-stream", FileContentTypes.FromKey("otros/pagina.html"));
+    }
+}
+
+public class PostgresConnectionTests
+{
+    [Fact]
+    public void Formato_npgsql_queda_igual()
+    {
+        const string cs = "Host=localhost;Port=5432;Database=vittoria;Username=postgres;Password=postgres";
+        Assert.Equal(cs, PostgresConnection.Normalize(cs));
+    }
+
+    [Fact]
+    public void Convierte_la_url_de_neon()
+    {
+        var cs = PostgresConnection.Normalize(
+            "postgresql://vittoria_owner:p%40ss%3Aword@ep-cool-name-123456.us-east-2.aws.neon.tech/vittoria?sslmode=require&channel_binding=require");
+        var b = new Npgsql.NpgsqlConnectionStringBuilder(cs);
+        Assert.Equal("ep-cool-name-123456.us-east-2.aws.neon.tech", b.Host);
+        Assert.Equal(5432, b.Port);
+        Assert.Equal("vittoria", b.Database);
+        Assert.Equal("vittoria_owner", b.Username);
+        Assert.Equal("p@ss:word", b.Password);
+        Assert.Equal(Npgsql.SslMode.Require, b.SslMode);
+    }
+
+    [Fact]
+    public void Url_con_puerto_y_sin_ssl()
+    {
+        var b = new Npgsql.NpgsqlConnectionStringBuilder(
+            PostgresConnection.Normalize("postgres://postgres:postgres@127.0.0.1:55432/vittoria_box?sslmode=disable"));
+        Assert.Equal(55432, b.Port);
+        Assert.Equal(Npgsql.SslMode.Disable, b.SslMode);
+    }
 }

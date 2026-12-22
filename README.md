@@ -118,17 +118,24 @@ web/                       panel web Next.js (login, dashboards y módulos por r
 mobile/                    app Flutter del atleta
 docs/                      arquitectura, despliegue, guía por rol y referencia de la API
 docker-compose.yml         PostgreSQL + API + Web
+Dockerfile, render.yaml    web + API en un solo contenedor para Render (ver docs/despliegue-gratis.md)
+deploy/start.sh            arranque de ese contenedor
 ```
+
+## Publicar sin pagar
+
+[docs/despliegue-gratis.md](docs/despliegue-gratis.md): Render (web + API) y Neon (PostgreSQL), con sus límites y el paso a paso. Para un servidor propio o Azure, [docs/despliegue.md](docs/despliegue.md).
 
 ## Estado de verificación
 
 Esto se probó en la máquina donde se desarrolló:
 
 - `database/schema.sql` y `database/seed.sql` cargan sin errores en **PostgreSQL 17.12**. La contraseña demo coincide con el hash PBKDF2 de la semilla, y los datos demo incluyen WOD de hoy, clases de la semana, membresía activa, PRs, evaluaciones, Harvard, asistencias, flyer y QR de la sucursal.
-- **Backend** compilado con .NET SDK 9.0: `dotnet build` sin errores ni advertencias y `dotnet test` con 172 de 172 pruebas aprobadas. La API arrancó contra PostgreSQL 17 y cargó los datos demo sola.
+- **Backend** compilado con .NET SDK 9.0: `dotnet build` sin errores ni advertencias y `dotnet test` con 179 de 179 pruebas aprobadas. La API arrancó contra PostgreSQL 17 y cargó los datos demo sola.
 - **Prueba de humo de la API**: inicio de sesión con los 4 roles y llamada a cada endpoint GET de [docs/api.md](docs/api.md): 216 llamadas, 0 errores.
 - **Web** compilada con Node.js 22: `tsc --noEmit` y `next build` sin errores, y recorrida en el navegador con los 4 roles (ver [demo/vittoria-demo.mp4](demo/vittoria-demo.mp4)), 0 errores de JavaScript. Al compilar se corrigieron: un tipo de Recharts en `charts.tsx`, un import de cliente usado desde el servidor en `brand.tsx`, los plurales ("1 pago"), el panel de cuentas demo que aparecía en producción, la pizarra del WOD estirada y la lista de reservaciones en celular.
-- **App móvil** (32 archivos Dart): solo revisión estática con script propio (imports existentes y declarados en `pubspec.yaml`, símbolos de otros archivos sin importar, imports sin uso, balance de paréntesis, llaves y textos, y APIs obsoletas de Flutter/fl_chart): 0 problemas. **No se compiló**, porque el Flutter SDK no estaba instalado.
+- **App móvil**: compilada con Flutter 3.50 (APK de Android), `flutter analyze` sin errores ni advertencias y `flutter test` aprobado. Se instaló y abrió en un teléfono Android real. iOS no se ha compilado (requiere una Mac).
+- **Despliegue gratis** (`Dockerfile` de la raíz + `render.yaml`): la API se probó con la cadena de conexión en formato URL y con los archivos guardados en la base, incluso después de reiniciarla. La imagen Docker **no se compiló** en esta máquina (no hay Docker); la primera compilación real es la de Render.
 - Las rutas y los cuerpos que usan la web y la app se cotejaron contra los controladores y DTO del backend.
 
 Antes de producción compila la app y vuelve a correr todo en tu máquina:

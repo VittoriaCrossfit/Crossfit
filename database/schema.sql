@@ -490,3 +490,13 @@ INSERT INTO exercises (name, category, unit, sort_order) VALUES
   ('Dips',         'Gymnastics', 'Reps', 15),
   ('Toes to Bar',  'Gymnastics', 'Reps', 16),
   ('Muscle Ups',   'Gymnastics', 'Reps', 17);
+
+-- Archivos subidos cuando Storage:Provider = Database (servidores sin disco permanente).
+-- La API también la crea si no existe, para bases creadas antes de esta tabla.
+CREATE TABLE IF NOT EXISTS stored_files (
+    key           varchar(300) PRIMARY KEY,
+    content_type  varchar(150) NOT NULL,
+    size_bytes    bigint       NOT NULL,
+    data          bytea        NOT NULL,
+    created_at    timestamptz  NOT NULL DEFAULT now()
+);

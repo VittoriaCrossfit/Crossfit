@@ -146,32 +146,23 @@ public sealed class PromotionsController(AppDbContext db, IGymClock clock, IFile
         p.LinkUrl, p.Audience, p.StartDate, p.EndDate, p.IsActive, p.SortOrder);
 }
 
-/// <summary>Sirve los archivos del almacenamiento local mediante URL firmada (equivalente a SAS de Azure).</summary>
+/// <summary>
+/// Sirve los archivos del almacenamiento local o de la base mediante URL firmada (equivalente a SAS de Azure).
+/// </summary>
 [ApiController]
 [Route("api/files")]
 [AllowAnonymous]
 public sealed class FilesController(IFileStorage storage) : ControllerBase
 {
-    private static readonly Dictionary<string, string> ContentTypes = new(StringComparer.OrdinalIgnoreCase)
-    {
-        [".jpg"] = "image/jpeg",
-        [".jpeg"] = "image/jpeg",
-        [".png"] = "image/png",
-        [".webp"] = "image/webp",
-        [".pdf"] = "application/pdf",
-        [".doc"] = "application/msword",
-        [".docx"] = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-    };
-
     [HttpGet("{**key}")]
-    public IActionResult Get(string key, [FromQuery] long exp, [FromQuery] string? sig)
+    public async Task<IActionResult> Get(string key, [FromQuery] long exp, [FromQuery] string? sig, CancellationToken ct)
     {
-        if (storage is not LocalFileStorage local) return NotFound();
-        if (!local.IsValidSignature(key, exp, sig)) return StatusCode(StatusCodes.Status403Forbidden);
-        var path = local.ResolvePath(key);
-        if (!System.IO.File.Exists(path)) return NotFound();
-        var contentType = ContentTypes.GetValueOrDefault(Path.GetExtension(path), "application/octet-stream");
+        if (storage is not ISignedFileStore store) return NotFound();
+        if (!store.IsValidSignature(key, exp, sig)) return StatusCode(StatusCodes.Status403Forbidden);
+        var file = await store.OpenAsync(key, ct);
+        if (file is null) return NotFound();
         Response.Headers.CacheControl = "private, max-age=3600";
-        return PhysicalFile(path, contentType, enableRangeProcessing: true);
+        Response.Headers.XContentTypeOptions = "nosniff";
+        return File(file.Content, file.ContentType, enableRangeProcessing: true);
     }
 }

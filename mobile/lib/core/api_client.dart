@@ -56,7 +56,7 @@ class ApiClient {
             .post(_uri('/api/auth/refresh'),
                 headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
                 body: jsonEncode({'refreshToken': current.refreshToken}))
-            .timeout(const Duration(seconds: 20));
+            .timeout(_timeout);
         if (res.statusCode != 200) {
           await setSession(null);
           return null;
@@ -85,8 +85,11 @@ class ApiClient {
       'DELETE' => _http.delete(uri, headers: headers),
       _ => throw ArgumentError('Método no soportado: $method'),
     };
-    return f.timeout(const Duration(seconds: 30));
+    return f.timeout(_timeout);
   }
+
+  // Generoso: un servidor gratis que se durmió tarda cerca de un minuto en despertar.
+  static const _timeout = Duration(seconds: 75);
 
   /// Petición genérica. Devuelve el JSON decodificado (o null si la respuesta viene vacía).
   Future<dynamic> request(String method, String path, {Object? body, bool auth = true}) async {
@@ -112,7 +115,7 @@ class ApiClient {
     } on ApiException {
       rethrow;
     } on TimeoutException {
-      throw ApiException(0, 'El servidor tardó demasiado en responder. Intenta de nuevo.');
+      throw ApiException(0, 'El servidor tardó en responder; puede estar despertando. Intenta de nuevo en un momento.');
     } on SocketException {
       throw ApiException(0, 'No se pudo conectar con el servidor. Revisa tu conexión.');
     } on http.ClientException {
