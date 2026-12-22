@@ -10,6 +10,7 @@ namespace Vittoria.Api.Data;
 /// <summary>
 /// Al iniciar: si la base está vacía ejecuta schema.sql (y seed.sql si SeedDemoData = true),
 /// y crea el administrador inicial definido en BootstrapAdmin si no existe ningún Admin.
+/// Si aun así no hay administrador, genera el código de primer uso para crearlo desde la web.
 /// </summary>
 public static class DatabaseBootstrapper
 {
@@ -50,6 +51,13 @@ public static class DatabaseBootstrapper
         }
 
         await EnsureBootstrapAdminAsync(sp, db, logger);
+
+        // Sin administrador: código de un solo uso para crearlo desde la web (/setup).
+        if (!await db.Users.AnyAsync(u => u.Role == UserRole.Admin && u.DeletedAt == null))
+        {
+            var code = sp.GetRequiredService<FirstAdminSetup>().NewCode();
+            logger.LogWarning("PRIMER USO: no hay administrador. Abre la web en /setup y escribe este codigo: {Code}", code);
+        }
     }
 
     private static async Task ExecuteEmbeddedScriptAsync(NpgsqlConnection connection, string resourceName)

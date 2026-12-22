@@ -117,6 +117,7 @@ builder.Services.AddHttpClient("azure-openai", c => c.Timeout = TimeSpan.FromSec
 
 builder.Services.AddSingleton<IGymClock, GymClock>();
 builder.Services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
+builder.Services.AddSingleton<FirstAdminSetup>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<AuditService>();
 builder.Services.AddScoped<NotificationService>();

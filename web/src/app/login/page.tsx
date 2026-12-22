@@ -1,27 +1,13 @@
 'use client';
 
-import { Eye, EyeOff, LogIn } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, LogIn, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState, type FormEvent } from 'react';
 import { AuthLayout } from '@/components/auth-layout';
 import { Button, Field, Input, Loading } from '@/components/ui';
-import { errorMessage } from '@/lib/api';
+import { errorMessage, useApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-
-const DEMO_PASSWORD = 'Vittoria2026!';
-const DEMO_ACCOUNTS = [
-  { email: 'admin@vittoria.test', label: 'Administrador' },
-  { email: 'coach@vittoria.test', label: 'Coach · Juan Pérez' },
-  { email: 'nutriologa@vittoria.test', label: 'Nutrióloga · Ana Torres' },
-  { email: 'carlos@vittoria.test', label: 'Atleta · Carlos Ramírez' },
-  { email: 'mariana@vittoria.test', label: 'Atleta · Mariana López' },
-];
-// Panel de cuentas demo: visible en desarrollo; en producción solo si NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS=true
-// (p. ej. un servidor de demostración). Nunca debe aparecer en el sistema real del box.
-const SHOW_DEMO =
-  process.env.NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS === 'true' ||
-  (process.env.NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS !== 'false' && process.env.NODE_ENV !== 'production');
 
 function safeNext(next: string | null): string {
   // Solo rutas internas (evita redirecciones abiertas).
@@ -40,6 +26,8 @@ function LoginForm() {
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Primer uso: todavía no hay administrador.
+  const setup = useApi<{ needsAdmin: boolean }>('/api/setup/status', { shouldRetryOnError: false });
 
   useEffect(() => {
     if (ready && user) router.replace(next);
@@ -61,6 +49,19 @@ function LoginForm() {
 
   return (
     <AuthLayout title="Iniciar sesión" subtitle="Accede con tu correo y contraseña del box.">
+      {setup.data?.needsAdmin && (
+        <Link
+          href="/setup"
+          className="mb-6 flex items-center gap-3 rounded-2xl border border-brand/40 bg-brand/10 p-4 text-sm text-slate-200 transition hover:bg-brand/15"
+        >
+          <ShieldCheck className="h-5 w-5 shrink-0 text-brand" aria-hidden />
+          <span className="flex-1">
+            <span className="block font-semibold text-white">Primer uso</span>
+            Todavía no hay administrador. Crea la cuenta principal del box.
+          </span>
+          <ArrowRight className="h-4 w-4 shrink-0 text-brand" aria-hidden />
+        </Link>
+      )}
       <form onSubmit={submit} className="space-y-4">
         <Field label="Correo electrónico">
           <Input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tucorreo@ejemplo.com" />
@@ -95,31 +96,6 @@ function LoginForm() {
           </Link>
         </div>
       </form>
-
-      {SHOW_DEMO && (
-        <div className="mt-8 rounded-2xl border border-white/[0.06] bg-ink-900 p-4">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Cuentas de demostración</p>
-          <p className="mt-1 text-xs text-slate-500">
-            Contraseña para todas: <span className="font-mono text-slate-300">{DEMO_PASSWORD}</span>
-          </p>
-          <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
-            {DEMO_ACCOUNTS.map((a) => (
-              <button
-                key={a.email}
-                type="button"
-                onClick={() => {
-                  setEmail(a.email);
-                  setPassword(DEMO_PASSWORD);
-                }}
-                className="rounded-lg border border-white/[0.06] px-3 py-2 text-left text-xs transition hover:border-brand/40 hover:bg-brand/5"
-              >
-                <span className="block font-medium text-slate-200">{a.label}</span>
-                <span className="block truncate text-slate-500">{a.email}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
     </AuthLayout>
   );
 }

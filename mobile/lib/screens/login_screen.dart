@@ -111,7 +111,7 @@ class _LoginScreenState extends State<LoginScreen> {
     );
     if (result == null || !mounted) return;
     AppConfig.setServerOverride(result.isEmpty ? null : result);
-    await SessionStore().writeServerUrl(AppConfig.hasServerOverride ? AppConfig.apiUrl : null);
+    await SessionStore().writeServerUrl(AppConfig.hasServerOverride ? AppConfig.apiUrl : null, compiledUrl: AppConfig.compiledApiUrl);
     if (mounted) setState(() {});
   }
 
@@ -178,21 +178,6 @@ class _LoginScreenState extends State<LoginScreen> {
               onPressed: _busy ? null : _submit,
               child: _busy ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5, color: VColors.onBrand)) : const Text('Entrar'),
             ),
-            if (AppConfig.showDemoAccounts) ...[
-              const SizedBox(height: 22),
-              const Text('Cuentas demo (versión de prueba)', style: TextStyle(fontSize: 12, color: VColors.textMuted)),
-              const SizedBox(height: 8),
-              Wrap(spacing: 8, runSpacing: 8, children: [
-                for (final name in const ['carlos', 'mariana', 'luis', 'sofia'])
-                  ActionChip(
-                    label: Text('$name@vittoria.test'),
-                    onPressed: () {
-                      _email.text = '$name@vittoria.test';
-                      _password.text = 'Vittoria2026!';
-                    },
-                  ),
-              ]),
-            ],
             const SizedBox(height: 28),
             const Row(children: [
               Icon(Icons.place_outlined, size: 16, color: VColors.brand),
@@ -205,7 +190,7 @@ class _LoginScreenState extends State<LoginScreen> {
               SizedBox(width: 6),
               Text(AppConfig.boxPhone, style: TextStyle(fontSize: 12, color: VColors.textSecondary)),
             ]),
-            if (AppConfig.demoBuild) ...[
+            if (AppConfig.serverPicker) ...[
               const SizedBox(height: 18),
               InkWell(
                 onTap: _changeServer,

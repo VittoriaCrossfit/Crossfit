@@ -71,8 +71,6 @@ az acr build -r vittoriaacr -t vittoria-web:1.0 --build-arg NEXT_PUBLIC_API_URL=
 
 `NEXT_PUBLIC_API_URL` queda fija en la imagen de la web durante la compilación. Si cambias el dominio de la API, vuelve a construirla.
 
-El panel de cuentas demo del login viene apagado en esta imagen (`NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS=false` por defecto). Solo agrega `--build-arg NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS=true` si construyes un servidor de demostración.
-
 ## 6. Contenedores
 
 ```bash
@@ -113,6 +111,7 @@ az containerapp create -g vittoria-rg -n vittoria-api --environment vittoria-env
 ```
 
 - Omite las variables de los servicios que no uses: Stripe, Mercado Pago, OpenAI o SMTP.
+- `BootstrapAdmin__*` es opcional. Sin esas variables, la API escribe en sus logs (`az containerapp logs show -g vittoria-rg -n vittoria-api`) la línea `PRIMER USO: ... codigo: ABCD-EFGH`; abre `https://app.vittoria.mx/setup`, escribe ese código y crea ahí el administrador con tu propia contraseña.
 - **Una sola réplica, siempre encendida** (`--min-replicas 1 --max-replicas 1`). Las tareas automáticas corren dentro de la API: pagos vencidos, membresías, generación de clases y alertas. Si la API se apaga por inactividad, no corren. Una réplica es suficiente para un box.
 - Revisa que responda: `https://<url-de-la-app>/health` debe devolver `{"status":"ok"}`.
 - Opcional: agrega una sonda de salud (*health probe*) con la ruta `/health` en el puerto 8080.

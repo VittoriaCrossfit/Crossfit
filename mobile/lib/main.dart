@@ -23,7 +23,9 @@ Future<void> main() async {
 
   final messengerKey = GlobalKey<ScaffoldMessengerState>();
   final store = SessionStore();
-  if (AppConfig.demoBuild) AppConfig.setServerOverride(await store.readServerUrl());
+  if (AppConfig.serverPicker) {
+    AppConfig.setServerOverride(await store.readServerUrl(compiledUrl: AppConfig.compiledApiUrl));
+  }
   final api = ApiClient(store);
   final push = PushService(messengerKey);
   await push.init();

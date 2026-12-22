@@ -53,6 +53,40 @@ public class PasswordHasherTests
     }
 }
 
+public class FirstAdminSetupTests
+{
+    [Fact]
+    public void Sin_codigo_generado_no_acepta_nada()
+    {
+        var setup = new FirstAdminSetup();
+        Assert.False(setup.Matches("ABCD-EFGH"));
+        Assert.False(setup.Matches(""));
+    }
+
+    [Fact]
+    public void Acepta_el_codigo_sin_importar_mayusculas_espacios_ni_guion()
+    {
+        var setup = new FirstAdminSetup();
+        var code = setup.NewCode();
+        Assert.Matches("^[A-Z2-9]{4}-[A-Z2-9]{4}$", code);
+        Assert.True(setup.Matches(code));
+        Assert.True(setup.Matches($"  {code.Replace("-", "").ToLowerInvariant()} "));
+        Assert.False(setup.Matches(code[..^1] + (code[^1] == 'A' ? 'B' : 'A')));
+    }
+
+    [Fact]
+    public void Codigo_nuevo_reemplaza_al_anterior_y_Clear_lo_invalida()
+    {
+        var setup = new FirstAdminSetup();
+        var first = setup.NewCode();
+        var second = setup.NewCode();
+        if (first != second) Assert.False(setup.Matches(first));
+        Assert.True(setup.Matches(second));
+        setup.Clear();
+        Assert.False(setup.Matches(second));
+    }
+}
+
 public class HarvardCalculatorTests
 {
     [Fact]

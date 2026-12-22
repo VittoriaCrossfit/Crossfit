@@ -8,24 +8,31 @@ import '../models/models.dart';
 class SessionStore {
   static const _key = 'vittoria_session';
   static const _serverKey = 'vittoria_server_url';
+  // Servidor de compilación vigente cuando se eligió el otro. Si la app se reinstala con otro
+  // servidor de compilación, la elección anterior ya no aplica.
+  static const _serverBaseKey = 'vittoria_server_base';
   final FlutterSecureStorage _storage = const FlutterSecureStorage(
     aOptions: AndroidOptions(encryptedSharedPreferences: true),
   );
 
-  /// Servidor elegido en el login (solo en la versión de prueba).
-  Future<String?> readServerUrl() async {
+  /// Servidor elegido en el login (solo con SERVER_PICKER), si se eligió con este mismo [compiledUrl].
+  Future<String?> readServerUrl({required String compiledUrl}) async {
     try {
+      final base = await _storage.read(key: _serverBaseKey);
+      if (base != compiledUrl) return null;
       return await _storage.read(key: _serverKey);
     } catch (_) {
       return null;
     }
   }
 
-  Future<void> writeServerUrl(String? url) async {
+  Future<void> writeServerUrl(String? url, {required String compiledUrl}) async {
     if (url == null) {
       await _storage.delete(key: _serverKey);
+      await _storage.delete(key: _serverBaseKey);
     } else {
       await _storage.write(key: _serverKey, value: url);
+      await _storage.write(key: _serverBaseKey, value: compiledUrl);
     }
   }
 

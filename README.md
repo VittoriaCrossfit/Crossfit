@@ -41,9 +41,19 @@ docker compose up --build
 - API y Swagger: <http://localhost:5080/swagger>
 - Salud de la API: <http://localhost:5080/health>
 
-Al iniciar por primera vez la API crea el esquema y, con `SEED_DEMO_DATA=true`, carga los datos demo (fechas relativas al día de hoy, así el demo siempre está "vivo"). Por defecto viene en `false`, para que el servidor real nunca arranque con las cuentas demo, cuya contraseña es pública.
+Al iniciar por primera vez la API crea el esquema vacío, sin usuarios ficticios.
 
-### Cuentas demo
+### Primer uso: crear el administrador
+
+1. Busca en el registro de la API (en Docker: `docker compose logs api`) la línea `PRIMER USO: ... codigo: ABCD-EFGH`.
+2. Abre la web en `/setup` (el login también muestra el aviso **Primer uso**), escribe ese código, tus datos y tu contraseña.
+3. Ya como administrador, en **Usuarios y roles** das de alta a coaches, nutrióloga y atletas.
+
+El código solo existe mientras no hay ningún administrador y cambia cada vez que la API arranca. Otra opción es definir `ADMIN_EMAIL` / `ADMIN_PASSWORD` para que la API cree el administrador al arrancar.
+
+### Datos demo (opcional, solo para probar)
+
+Con `SEED_DEMO_DATA=true` en una base vacía, la API carga datos de ejemplo (fechas relativas al día de hoy, así el demo siempre está "vivo"). Por defecto viene en `false`, para que el servidor real nunca arranque con las cuentas demo, cuya contraseña es pública. El login no muestra estas cuentas: se escriben a mano.
 
 Contraseña de todas: **`Vittoria2026!`**
 
@@ -54,8 +64,6 @@ Contraseña de todas: **`Vittoria2026!`**
 | Nutrióloga | `nutriologa@vittoria.test` |
 | Atletas | `carlos@`, `mariana@`, `luis@`, `sofia@`, `diego@`, `valeria@`, `jorge@`, `paola@vittoria.test` |
 
-En producción usa `SEED_DEMO_DATA=false` y define `ADMIN_EMAIL` / `ADMIN_PASSWORD` para crear el primer administrador.
-
 ## Desarrollo sin Docker
 
 1. **PostgreSQL 17** en `localhost:5432` con usuario `postgres` / contraseña `postgres` y una base `vittoria` vacía (la API crea las tablas). También puedes cargarlas a mano: `psql -d vittoria -f database/schema.sql` y `psql -d vittoria -f database/seed.sql`.
@@ -65,7 +73,7 @@ En producción usa `SEED_DEMO_DATA=false` y define `ADMIN_EMAIL` / `ADMIN_PASSWO
    dotnet run --project src/Vittoria.Api      # http://localhost:5080/swagger
    dotnet test                                # pruebas unitarias
    ```
-   `appsettings.Development.json` ya trae una cadena de conexión local, una clave JWT de desarrollo y los datos demo activados.
+   `appsettings.Development.json` ya trae una cadena de conexión local y una clave JWT de desarrollo. Para cargar los datos demo en una base vacía usa la variable `Database__SeedDemoData=true`.
 3. **Web** (Node.js 20+):
    ```bash
    cd web
@@ -86,8 +94,8 @@ Todas se pueden poner en `.env` (Docker) o como variables `Seccion__Clave` de AS
 | `JWT_KEY` | Firma de los tokens (≥ 32 caracteres, aleatoria) | Sí |
 | `POSTGRES_PASSWORD` | Contraseña de PostgreSQL | Sí |
 | `WEB_URL`, `API_URL` | URLs públicas (CORS, enlaces de correo, regreso del checkout) | En producción |
-| `SEED_DEMO_DATA` | Cargar datos demo en una base vacía. En Docker también muestra el panel de cuentas demo en el login (`NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS`); déjala en `false` en el sistema real | — |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Primer administrador si no existe ninguno | Recomendado |
+| `SEED_DEMO_DATA` | Cargar datos demo en una base vacía; déjala en `false` en el sistema real | — |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Primer administrador si no existe ninguno (si no, se crea en `/setup`) | — |
 | `STORAGE_PROVIDER` + `AZURE_STORAGE_CONNECTION_STRING` | `Local` o `Azure` (Blob Storage) | — |
 | `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_API_KEY`, `AZURE_OPENAI_DEPLOYMENT` | IA. Vacío = motor de reglas local | — |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Pagos con tarjeta (Stripe Checkout) | — |

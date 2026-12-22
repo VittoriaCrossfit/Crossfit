@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart' show kDebugMode;
-
 /// Configuración de la app. La URL de la API se define al compilar:
 ///   flutter run --dart-define=API_URL=https://api.tu-box.com
 /// Por defecto apunta al backend local visto desde el emulador de Android (10.0.2.2).
@@ -7,12 +5,9 @@ class AppConfig {
   /// URL de la API fijada al compilar.
   static const String compiledApiUrl = String.fromEnvironment('API_URL', defaultValue: 'http://10.0.2.2:5080');
 
-  /// Versión de prueba (--dart-define=DEMO_BUILD=true): el login muestra las cuentas demo y permite
-  /// cambiar el servidor sin reinstalar (útil con links temporales). Nunca en la versión de las tiendas.
-  static const bool demoBuild = bool.fromEnvironment('DEMO_BUILD');
-
-  /// Accesos rápidos a las cuentas demo: en la versión de prueba y al desarrollar.
-  static bool get showDemoAccounts => demoBuild || kDebugMode;
+  /// --dart-define=SERVER_PICKER=true: el login permite cambiar el servidor sin reinstalar
+  /// (útil mientras el sistema usa un link temporal). Quítalo cuando haya una dirección fija.
+  static const bool serverPicker = bool.fromEnvironment('SERVER_PICKER');
 
   static const String appName = 'Vittoria CrossFit';
   static const String defaultPromoAsset = 'assets/promos/vittoria-flyer.jpg';
@@ -21,7 +16,7 @@ class AppConfig {
 
   static String? _serverOverride;
 
-  /// URL de la API en uso: la elegida en el login (solo versión de prueba) o la de compilación.
+  /// URL de la API en uso: la elegida en el login (solo con SERVER_PICKER) o la de compilación.
   static String get apiUrl => _serverOverride ?? compiledApiUrl;
 
   static bool get hasServerOverride => _serverOverride != null;

@@ -73,17 +73,17 @@ flutter run --dart-define=API_URL=http://10.0.2.2:5080
 
 Con un teléfono físico, el backend debe escuchar en todas las interfaces: `ASPNETCORE_URLS=http://0.0.0.0:5080`.
 
-### Versión de prueba (APK para enseñar el sistema)
+### Servidor con link temporal
 
-Agrega `--dart-define=DEMO_BUILD=true` para una versión de prueba: el login muestra accesos rápidos a las cuentas demo y un renglón **"Servidor: … · Cambiar"** para apuntar la app a otra dirección sin reinstalarla (útil con links temporales, por ejemplo un túnel de Cloudflare hacia la web, que reenvía `/api` a la API).
+Mientras el sistema use un link que cambia (por ejemplo un túnel de Cloudflare hacia la web, que reenvía `/api` a la API), agrega `--dart-define=SERVER_PICKER=true`: el login muestra un renglón **"Servidor: … · Cambiar"** para apuntar la app a otra dirección sin reinstalarla.
 
 ```bash
-flutter build apk --release --split-per-abi --dart-define=API_URL=https://tu-link --dart-define=DEMO_BUILD=true
+flutter build apk --release --split-per-abi --dart-define=API_URL=https://tu-link --dart-define=SERVER_PICKER=true
 ```
 
-No uses `DEMO_BUILD` en la versión que publiques en las tiendas.
+Cuando haya una dirección fija, compila sin `SERVER_PICKER`. Si reinstalas la app con otra `API_URL`, se olvida el servidor elegido antes.
 
-**Cuentas demo** (contraseña `Vittoria2026!`): `carlos@vittoria.test`, `mariana@vittoria.test`, `luis@vittoria.test`, `sofia@vittoria.test`, `diego@vittoria.test`, `valeria@vittoria.test`, `jorge@vittoria.test`, `paola@vittoria.test`. En modo desarrollo la pantalla de inicio de sesión muestra accesos rápidos a algunas de ellas.
+Las cuentas las da de alta el administrador desde la web; la app no trae usuarios de prueba.
 
 ## 5. Notificaciones push (opcional)
 
