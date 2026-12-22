@@ -1,0 +1,38 @@
+# Firebase App Hosting: web + API del sistema en un solo servicio (directorio raíz del backend: "web").
+# Docs: https://firebase.google.com/docs/app-hosting/configure
+runConfig:
+  # 0 = se apaga sin uso (no cobra) y despierta en unos segundos con la primera visita.
+  minInstances: 0
+  # Tope de instancias: protege de cobros sorpresa. 2 alcanzan de sobra para un box.
+  maxInstances: 2
+  concurrency: 80
+  cpu: 1
+  memoryMiB: 512
+
+env:
+  - variable: NEXT_PUBLIC_API_URL
+    value: /
+    availability: [BUILD, RUNTIME]
+  - variable: TIME_ZONE
+    value: America/Mexico_City
+  - variable: NEXT_TELEMETRY_DISABLED
+    value: "1"
+    availability: [BUILD, RUNTIME]
+  # Opcionales (se agregan cuando se contraten). Los secretos se crean en Secret Manager, por ejemplo:
+  #   firebase apphosting:secrets:set smtp-password
+  # - variable: SMTP_HOST
+  #   value: smtp-relay.brevo.com
+  # - variable: SMTP_USER
+  #   value: usuario@dominio.com
+  # - variable: SMTP_PASSWORD
+  #   secret: smtp-password
+  # - variable: SMTP_FROM
+  #   value: no-reply@dominio.com
+  # - variable: STRIPE_SECRET_KEY
+  #   secret: stripe-secret-key
+  # - variable: STRIPE_WEBHOOK_SECRET
+  #   secret: stripe-webhook-secret
+  # - variable: MERCADOPAGO_ACCESS_TOKEN
+  #   secret: mercadopago-access-token
+  # - variable: MERCADOPAGO_WEBHOOK_SECRET
+  #   secret: mercadopago-webhook-secret

@@ -1,0 +1,12 @@
+rules_version = '2';
+
+// Nadie lee ni escribe directo desde el navegador o el celular: todo pasa por la API del sistema
+// (web/src/server), que usa el SDK de administrador y no está sujeta a estas reglas.
+// Es lo mismo que el "modo de producción" que propone Firebase al crear la base.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
